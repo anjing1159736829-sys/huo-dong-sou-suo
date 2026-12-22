@@ -114,6 +114,7 @@
   .tag.wechat{ background:rgba(7,193,96,.18); color:#4fe39a; }
   .tag.sogou{ background:rgba(255,90,0,.16); color:#ff9d66; }
   .meta .unknown{ color:var(--amber); }
+  .meta .bodydate{ color:var(--faint); border:1px dashed var(--line2); border-radius:5px; padding:0 5px; font-size:11.5px; }
   .card h2{ margin:0; font-size:17.5px; line-height:1.45; font-weight:700; overflow-wrap:anywhere; }
   .card h2 a{ text-decoration:none; }
   .card h2 a:hover{ color:var(--green); }
@@ -172,7 +173,7 @@
     </form>
     <div class="quick" id="quick"><span>常用：</span></div>
     <div class="rules">
-      <i>标题或摘要须含关键词</i><i>默认只看近 7 天</i><i>日期未知保留标注</i><i>单次最多 300 条</i>
+      <i>标题或摘要须含关键词</i><i>默认只看近 7 天</i><i>没日期就从正文抠，抠不到才标未知</i><i>单次最多 300 条</i>
     </div>
   </section>
 
@@ -317,6 +318,81 @@
     var t = Date.parse(v);
     return isNaN(t) ? null : t;
   }
+  function makeTime(y, mo, d, hh, mm){
+    var dt = new Date(y, mo - 1, d, hh || 0, mm || 0);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return dt.getTime();
+  }
+  function notFuture(t){
+    // 明天以后的日期多半是活动开始/截止日，不是发布时间，不冒充
+    return t !== null && t <= Date.now() + 36 * 3600e3;
+  }
+  function monthDayTime(mo, d, hh, mm){
+    var y = new Date().getFullYear();
+    var t = makeTime(y, mo, d, hh, mm);
+    if (t === null) return null;
+    if (t > Date.now() + 36 * 3600e3){
+      // 1 月看到 12 月的日期是去年发的；近几天内的未来日期是活动日，跳过
+      if (t - Date.now() > 180 * 864e5) return makeTime(y - 1, mo, d, hh, mm);
+      return null;
+    }
+    return t;
+  }
+  function dayOffsetTime(daysAgo, hh, mm){
+    var d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    if (hh != null) d.setHours(hh, mm || 0, 0, 0);
+    return d.getTime();
+  }
+  // 接口没给 published_at 时，从摘要/标题里抠日期；抠不到返回 null，标未知。
+  // 不用 acquired_at（抓取时间）冒充发布时间。
+  function extractBodyDate(text){
+    var s = String(text || "");
+    var now = Date.now(), m, t, re;
+    // 1) 明确的发布时间标记
+    m = s.match(/(?:发布于|发布时间|发表于|发表时间|更新于|发布日期)[:：\s]*(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})[日号]?(?:\s*(\d{1,2})[:：](\d{2}))?/);
+    if (m){ t = makeTime(+m[1], +m[2], +m[3], m[4] && +m[4], m[5] && +m[5]); if (notFuture(t)) return t; }
+    m = s.match(/(?:发布于|发布时间|发表于|发表时间|更新于|发布日期)[:：\s]*(\d{1,2})月(\d{1,2})[日号](?:\s*(\d{1,2})[:：](\d{2}))?/);
+    if (m){ t = monthDayTime(+m[1], +m[2], m[3] && +m[3], m[4] && +m[4]); if (t) return t; }
+    // 2) 相对时间：X分钟前 / X小时前 / X天前 / X周前 / X个月前
+    m = s.match(/(\d{1,4})\s*分钟前/);
+    if (m) return now - (+m[1]) * 60e3;
+    m = s.match(/(\d{1,3})\s*小时前/);
+    if (m) return now - (+m[1]) * 3600e3;
+    m = s.match(/(\d{1,3})\s*天前/);
+    if (m && +m[1] <= 730) return dayOffsetTime(+m[1]);
+    m = s.match(/(\d{1,2})\s*(?:周|星期)前/);
+    if (m) return dayOffsetTime((+m[1]) * 7);
+    m = s.match(/(\d{1,2})\s*个月前/);
+    if (m) return dayOffsetTime((+m[1]) * 30);
+    if (/刚刚|刚才/.test(s)) return now;
+    // 昨天/前天可单独认；「今天」在活动文案里太常见，只认带时刻或句首的
+    m = s.match(/前天(?:\s*(\d{1,2})[:：](\d{2}))?/);
+    if (m) return dayOffsetTime(2, m[1] && +m[1], m[2] && +m[2]);
+    m = s.match(/昨天(?:\s*(\d{1,2})[:：](\d{2}))?/);
+    if (m) return dayOffsetTime(1, m[1] && +m[1], m[2] && +m[2]);
+    m = s.match(/(?:^|[。；;，,\s])今天\s*(\d{1,2})[:：](\d{2})/);
+    if (m) return dayOffsetTime(0, +m[1], +m[2]);
+    // 3) 带年份的日期：2026-12-20 / 2026/12/20 / 2026年12月20日
+    re = /(?:^|[^\d])(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})[日号]?(?:\s+(\d{1,2})[:：](\d{2}))?/g;
+    while ((m = re.exec(s)) !== null){
+      t = makeTime(+m[1], +m[2], +m[3], m[4] && +m[4], m[5] && +m[5]);
+      if (notFuture(t)) return t;
+    }
+    // 4) 月日：12月20日（前面带「年」的是完整日期的尾巴，不重复认）
+    re = /(?:^|[^\d年])(\d{1,2})月(\d{1,2})[日号](?:\s*(\d{1,2})[:：](\d{2}))?/g;
+    while ((m = re.exec(s)) !== null){
+      t = monthDayTime(+m[1], +m[2], m[3] && +m[3], m[4] && +m[4]);
+      if (t) return t;
+    }
+    // 5) 斜杠月日：12/20（可带时刻；前面带「/」的是完整日期的尾巴，不重复认）
+    re = /(?:^|[^\d/])(\d{1,2})\/(\d{1,2})(?![\d/])(?:\s+(\d{1,2})[:：](\d{2}))?/g;
+    while ((m = re.exec(s)) !== null){
+      t = monthDayTime(+m[1], +m[2], m[3] && +m[3], m[4] && +m[4]);
+      if (t) return t;
+    }
+    return null;
+  }
   function scoreOf(item){
     var title = item.title.toLowerCase(), snip = item.snippet.toLowerCase(), s = 0;
     state.terms.forEach(function(t, idx){
@@ -336,10 +412,16 @@
     var hay = (title + " " + snippet).toLowerCase();
     var hit = state.terms.some(function(t){ return hay.indexOf(t.toLowerCase()) !== -1; });
     if (!hit) return null;
+    var time = parseDate(raw.published_at);
+    var timeFromBody = false;
+    if (!time){
+      time = extractBodyDate(snippet + " " + title);
+      timeFromBody = !!time;
+    }
     var item = {
       title: title, snippet: snippet, url: url,
       host: hostOf(url), channel: channelOf(url),
-      time: parseDate(raw.published_at)
+      time: time, timeFromBody: timeFromBody
     };
     item.score = scoreOf(item);
     return item;
@@ -360,14 +442,15 @@
     });
     return list.slice(0, MAX);
   }
-  function dateLabel(time){
+  function dateLabel(time, fromBody){
     if (!time) return '<span class="unknown">发布日期未知</span>';
     var d = new Date(time), now = new Date();
     var days = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
                            new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
     var rel = days <= 0 ? "今天" : days === 1 ? "昨天" : days + " 天前";
     var md = (d.getMonth() + 1) + "月" + d.getDate() + "日";
-    return esc(rel + " · " + (d.getFullYear() !== now.getFullYear() ? d.getFullYear() + "年" : "") + md);
+    return esc(rel + " · " + (d.getFullYear() !== now.getFullYear() ? d.getFullYear() + "年" : "") + md) +
+      (fromBody ? ' <span class="bodydate">正文日期</span>' : "");
   }
   function highlight(text){
     var out = esc(text);
@@ -410,9 +493,11 @@
         var n = list.filter(function(it){ return it.channel === c.id; }).length;
         return n ? c.name + " " + n : "";
       }).filter(Boolean).join(" · ");
+      var unknownN = list.filter(function(it){ return !it.time; }).length;
       statusText.innerHTML = "「" + esc(state.kw) + "」共 <b>" + list.length + "</b> 条" +
         (perChan ? "（" + perChan + "）" : "") +
         " · " + (state.days ? "近 " + state.days + " 天" : "全部时间") +
+        (unknownN ? " · 日期未知 " + unknownN + " 条" : " · 日期全有") +
         " · 用时 " + secs + " 秒" +
         (state.failedRoutes ? " · " + state.failedRoutes + " 路没返回" : "");
     }
@@ -429,7 +514,7 @@
     grid.innerHTML = shown.map(function(it){
       return '<article class="card">' +
         '<div class="meta"><span class="tag ' + it.channel + '">' + channelName(it.channel) + "</span>" +
-        "<span>" + esc(it.host) + "</span><span>" + dateLabel(it.time) + "</span></div>" +
+        "<span>" + esc(it.host) + "</span><span>" + dateLabel(it.time, it.timeFromBody) + "</span></div>" +
         '<h2><a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + highlight(it.title) + "</a></h2>" +
         (it.snippet ? "<p>" + highlight(it.snippet.slice(0, 260)) + "</p>" : "") +
         '<a class="open" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">打开原文 ↗</a>' +
