@@ -173,7 +173,7 @@
     </form>
     <div class="quick" id="quick"><span>常用：</span></div>
     <div class="rules">
-      <i>标题或摘要须含关键词</i><i>默认只看近 7 天</i><i>没日期就从正文抠，抠不到才标未知</i><i>单次最多 300 条</i>
+      <i>标题或摘要须含关键词</i><i>小红书只留用户笔记</i><i>微信只留公众号文章</i><i>默认只看近 7 天</i><i>没日期就从正文抠，抠不到才标未知</i><i>单次最多 300 条</i>
     </div>
   </section>
 
@@ -237,8 +237,14 @@
     ["薅羊毛",   ["羊毛","优惠活动"]]
   ];
   var QUICK = ["数字藏品","抽奖","签到","空投","优惠券","红包","信用卡","免费领","限时活动"];
-  var OFFICIAL_TITLE = ["公告中心","活动规则","安全中心","帮助中心","规则中心","官方公告","服务协议","隐私政策","用户协议","文档中心","开发者平台","开放平台"];
+  var OFFICIAL_TITLE = ["公告中心","活动规则","安全中心","帮助中心","规则中心","官方公告","平台公告","平台规范","官方账号","服务协议","隐私政策","用户协议","文档中心","开发者平台","开放平台","学习中心","招商官网","校园招聘","在线协议","商业化官网","微信公众平台","产品文档","商户文档","合作伙伴文档"];
   var OFFICIAL_URL = ["security.","fe.xiaohongshu","help.","/help","rules","/rules","announcement","/agreement","/privacy","support.","developer.","/docs/","docs."];
+  // 小红书笔记里官方账号发的公告类标题，链接再像笔记也剔除
+  var XHS_OFFICIAL_TITLE = ["小红书官方","官方账号","官方公告","平台公告","公告中心","活动规则","安全中心","帮助中心","规则中心","平台规范","社区规范","审核规范","违规处罚","违规公告","处罚公告","治理公告"];
+  // 微信公众号文章标题带这些词、且正文没具体活动信息时，按官方公告/规则类剔除
+  var WECHAT_OFFICIAL_TITLE = ["公告","规则","安全中心","官方","平台规范","公众平台","服务协议","隐私政策","用户协议","运营规范","审核规范","违规","处罚","封号","解封"];
+  var WECHAT_HARD_TITLE = ["微信公众平台","微信安全中心","微信官方","微信支付商户","微信支付合作伙伴"];
+  var ACTIVITY_HINTS = ["抽奖","领取","报名","免费领","优惠券","领券","签到","打卡","活动时间","截止","名额","奖品","福利","红包雨","口令红包","兑换","赠送","赢取","参与方式","先到先得"];
 
   var state = {
     kw:"", terms:[], items:[], channel:"all", sort:"latest", days:7,
@@ -292,6 +298,41 @@
     for (var i = 0; i < OFFICIAL_URL.length; i++) if (u.indexOf(OFFICIAL_URL[i]) !== -1) return true;
     for (var j = 0; j < OFFICIAL_TITLE.length; j++) if (title.indexOf(OFFICIAL_TITLE[j]) !== -1) return true;
     return false;
+  }
+  function hostEnds(host, domain){
+    return host === domain || host.slice(-domain.length - 1) === "." + domain;
+  }
+  // 小红书、微信走白名单：宁可条数少、显示 0，也不留官方页。
+  // 小红书只留用户笔记（/explore/ 或 /discovery/item/），security/fe/school/job/
+  // miniapp/pages 等一切子域名和官方账号公告标题全部剔除；
+  // 微信只留 mp.weixin.qq.com/s/ 公众号文章，微信支付文档、公众平台页、
+  // 非 mp 的微信官方页全部剔除，公告/规则类标题无具体活动信息也剔除。
+  function isUserPost(title, snippet, url){
+    var host = hostOf(url), path = "";
+    try { path = new URL(url).pathname; } catch(e){ return false; }
+    if (hostEnds(host, "xiaohongshu.com") || hostEnds(host, "xhslink.com")){
+      if (host !== "xiaohongshu.com") return false;
+      if (!/^\/explore\/[0-9a-z]+/i.test(path) && !/^\/discovery\/item\/[0-9a-z]+/i.test(path)) return false;
+      for (var i = 0; i < XHS_OFFICIAL_TITLE.length; i++){
+        if (title.indexOf(XHS_OFFICIAL_TITLE[i]) !== -1) return false;
+      }
+      return true;
+    }
+    if (hostEnds(host, "weixin.qq.com")){
+      if (host !== "mp.weixin.qq.com") return false;
+      if (!/^\/s\//.test(path) && path !== "/s") return false;
+      for (var j = 0; j < WECHAT_HARD_TITLE.length; j++){
+        if (title.indexOf(WECHAT_HARD_TITLE[j]) !== -1) return false;
+      }
+      var officialish = WECHAT_OFFICIAL_TITLE.some(function(w){ return title.indexOf(w) !== -1; });
+      if (officialish){
+        var hay = title + " " + snippet;
+        var hasActivity = ACTIVITY_HINTS.some(function(w){ return hay.indexOf(w) !== -1; });
+        if (!hasActivity) return false;
+      }
+      return true;
+    }
+    return true;
   }
   function termsFor(kw){
     var terms = [kw];
@@ -409,6 +450,7 @@
     var url = String(raw.url || "");
     if (!title || !/^https?:\/\//i.test(url)) return null;
     if (isOfficial(title, url)) return null;
+    if (!isUserPost(title, snippet, url)) return null;
     var hay = (title + " " + snippet).toLowerCase();
     var hit = state.terms.some(function(t){ return hay.indexOf(t.toLowerCase()) !== -1; });
     if (!hit) return null;
