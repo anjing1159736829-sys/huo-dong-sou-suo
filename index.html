@@ -59,6 +59,31 @@
     border-radius:999px; padding:6px 16px; font-size:14.5px;
   }
   .chip:hover{ border-color:var(--green); color:var(--green); }
+  .direct{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; }
+  .direct span{ color:var(--faint); font-size:14px; margin-right:2px; }
+  .direct a{
+    display:inline-flex; align-items:center; min-height:38px; padding:7px 18px;
+    border-radius:999px; text-decoration:none; font-size:14.5px; font-weight:700;
+    border:1px solid var(--line2); background:rgba(18,36,26,.7); color:var(--text);
+  }
+  .direct a.xhs{ background:rgba(255,36,66,.16); border-color:rgba(255,36,66,.45); color:#ff8095; }
+  .direct a.xhs:hover{ background:rgba(255,36,66,.28); }
+  .direct a.douyin{ background:rgba(254,44,85,.14); border-color:rgba(254,44,85,.4); color:#ff7d9c; }
+  .direct a.douyin:hover{ background:rgba(254,44,85,.26); }
+  .direct a.weibo{ background:rgba(255,130,0,.14); border-color:rgba(255,130,0,.42); color:#ffb066; }
+  .direct a.weibo:hover{ background:rgba(255,130,0,.26); }
+  .direct a.wechat{ background:rgba(7,193,96,.16); border-color:rgba(7,193,96,.45); color:#4fe39a; }
+  .direct a.wechat:hover{ background:rgba(7,193,96,.28); }
+  .direct a.baidu{ background:rgba(48,100,240,.16); border-color:rgba(48,100,240,.5); color:#8fb0ff; }
+  .direct a.baidu:hover{ background:rgba(48,100,240,.3); }
+  .direct a.bing{ background:rgba(0,140,140,.16); border-color:rgba(0,170,170,.45); color:#5fd4d4; }
+  .direct a.bing:hover{ background:rgba(0,140,140,.3); }
+  .direct a.bili{ background:rgba(251,114,153,.14); border-color:rgba(251,114,153,.45); color:#ffa4bd; }
+  .direct a.bili:hover{ background:rgba(251,114,153,.26); }
+  .direct a.zhihu{ background:rgba(0,102,255,.14); border-color:rgba(0,102,255,.45); color:#7db3ff; }
+  .direct a.zhihu:hover{ background:rgba(0,102,255,.26); }
+  .direct a.sogou{ background:rgba(255,90,0,.14); border-color:rgba(255,90,0,.42); color:#ff9d66; }
+  .direct a.sogou:hover{ background:rgba(255,90,0,.26); }
   .rules{ display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
   .rules i{
     font-style:normal; font-size:13px; color:var(--muted);
@@ -138,6 +163,8 @@
     margin-top:14px; border:0; border-radius:999px; padding:8px 26px;
     background:var(--green); color:var(--ink); font-weight:700; font-size:15px;
   }
+  .empty .direct{ justify-content:center; margin-top:18px; }
+  .empty .err{ color:var(--amber); font-size:14px; }
   footer{ margin-top:44px; color:var(--faint); font-size:13px; line-height:1.7; }
 
   @media (max-width:1180px){ .grid{ grid-template-columns:repeat(2,1fr); } }
@@ -172,6 +199,18 @@
       <button class="btn-search" id="go" type="submit">搜索</button>
     </form>
     <div class="quick" id="quick"><span>常用：</span></div>
+    <div class="direct">
+      <span>站内直搜：</span>
+      <a id="directXhs" class="xhs" href="https://www.xiaohongshu.com/search_result?keyword=%E7%8E%B0%E9%87%91%E7%BA%A2%E5%8C%85" target="_blank" rel="noopener noreferrer">去小红书搜 ↗</a>
+      <a id="directDouyin" class="douyin" href="https://www.douyin.com/search/%E7%8E%B0%E9%87%91%E7%BA%A2%E5%8C%85" target="_blank" rel="noopener noreferrer">去抖音搜 ↗</a>
+      <a id="directWeibo" class="weibo" href="https://s.weibo.com/weibo?q=%E7%8E%B0%E9%87%91%E7%BA%A2%E5%8C%85" target="_blank" rel="noopener noreferrer">去微博搜 ↗</a>
+      <a id="directWechat" class="wechat" href="https://weixin.sogou.com/weixin?type=2&amp;query=%E7%8E%B0%E9%87%91%E7%BA%A2%E5%8C%85" target="_blank" rel="noopener noreferrer">去微信搜 ↗</a>
+      <a id="directBaidu" class="baidu" href="https://www.baidu.com/s?wd=%E7%8E%B0%E9%87%91%E7%BA%A2%E5%8C%85" target="_blank" rel="noopener noreferrer">去百度搜 ↗</a>
+      <a id="directBing" class="bing" href="https://cn.bing.com/search?q=%E7%8E%B0%E9%87%91%E7%BA%A2%E5%8C%85" target="_blank" rel="noopener noreferrer">去必应搜 ↗</a>
+      <a id="directBili" class="bili" href="https://search.bilibili.com/all?keyword=%E7%8E%B0%E9%87%91%E7%BA%A2%E5%8C%85" target="_blank" rel="noopener noreferrer">去B站搜 ↗</a>
+      <a id="directZhihu" class="zhihu" href="https://www.zhihu.com/search?type=content&amp;q=%E7%8E%B0%E9%87%91%E7%BA%A2%E5%8C%85" target="_blank" rel="noopener noreferrer">去知乎搜 ↗</a>
+      <a id="directSogou" class="sogou" href="https://www.sogou.com/web?query=%E7%8E%B0%E9%87%91%E7%BA%A2%E5%8C%85" target="_blank" rel="noopener noreferrer">去搜狗搜 ↗</a>
+    </div>
     <div class="rules">
       <i>标题或摘要须含关键词</i><i>小红书只留用户笔记</i><i>微信只留公众号文章</i><i>默认只看近 7 天</i><i>没日期就从正文抠，抠不到才标未知</i><i>单次最多 300 条</i>
     </div>
@@ -248,17 +287,45 @@
 
   var state = {
     kw:"", terms:[], items:[], channel:"all", sort:"latest", days:7,
-    searchId:0, loading:false, doneRoutes:0, totalRoutes:0, failedRoutes:0, startedAt:0
+    searchId:0, loading:false, doneRoutes:0, totalRoutes:0, failedRoutes:0, startedAt:0,
+    errors:{}
   };
+  var DIRECT_LINKS = [
+    { name:"小红书", cls:"xhs",    url:function(e){ return "https://www.xiaohongshu.com/search_result?keyword=" + e; } },
+    { name:"抖音",   cls:"douyin", url:function(e){ return "https://www.douyin.com/search/" + e; } },
+    { name:"微博",   cls:"weibo",  url:function(e){ return "https://s.weibo.com/weibo?q=" + e; } },
+    { name:"微信",   cls:"wechat", url:function(e){ return "https://weixin.sogou.com/weixin?type=2&query=" + e; } },
+    { name:"百度",   cls:"baidu",  url:function(e){ return "https://www.baidu.com/s?wd=" + e; } },
+    { name:"必应",   cls:"bing",   url:function(e){ return "https://cn.bing.com/search?q=" + e; } },
+    { name:"B站",    cls:"bili",   url:function(e){ return "https://search.bilibili.com/all?keyword=" + e; } },
+    { name:"知乎",   cls:"zhihu",  url:function(e){ return "https://www.zhihu.com/search?type=content&q=" + e; } },
+    { name:"搜狗",   cls:"sogou",  url:function(e){ return "https://www.sogou.com/web?query=" + e; } }
+  ];
 
   var $ = function(id){ return document.getElementById(id); };
   var kwInput = $("kw"), goBtn = $("go"), grid = $("grid"),
       statusEl = $("status"), statusText = $("statusText");
 
+  function updateDirectLinks(){
+    var kw = kwInput.value.trim() || "现金红包";
+    var enc = encodeURIComponent(kw);
+    $("directXhs").href = "https://www.xiaohongshu.com/search_result?keyword=" + enc;
+    $("directDouyin").href = "https://www.douyin.com/search/" + enc;
+    $("directWeibo").href = "https://s.weibo.com/weibo?q=" + enc;
+    $("directWechat").href = "https://weixin.sogou.com/weixin?type=2&query=" + enc;
+    $("directBaidu").href = "https://www.baidu.com/s?wd=" + enc;
+    $("directBing").href = "https://cn.bing.com/search?q=" + enc;
+    $("directBili").href = "https://search.bilibili.com/all?keyword=" + enc;
+    $("directZhihu").href = "https://www.zhihu.com/search?type=content&q=" + enc;
+    $("directSogou").href = "https://www.sogou.com/web?query=" + enc;
+  }
+  kwInput.addEventListener("input", updateDirectLinks);
+  updateDirectLinks();
+
   QUICK.forEach(function(word){
     var b = document.createElement("button");
     b.type = "button"; b.className = "chip"; b.textContent = word;
-    b.addEventListener("click", function(){ kwInput.value = word; search(); });
+    b.addEventListener("click", function(){ kwInput.value = word; updateDirectLinks(); search(); });
     $("quick").appendChild(b);
   });
 
@@ -344,9 +411,11 @@
     return terms;
   }
   function queriesFor(kw, terms){
-    var qs = [kw + " 活动", kw];
-    terms.slice(1).forEach(function(t){ qs.push(t + " 活动"); });
+    // 先跑全网 + 各平台站内路，结果边到边显示；近义词路放后面补量
+    var qs = [kw + " 活动"];
     SITE_QUERIES.forEach(function(s){ qs.push(s + " " + kw); });
+    qs.push(kw);
+    terms.slice(1).forEach(function(t){ qs.push(t + " 活动"); });
     if (terms[1] && terms[1] !== kw){
       SITE_QUERIES.forEach(function(s){ qs.push(s + " " + terms[1]); });
     }
@@ -536,19 +605,36 @@
         return n ? c.name + " " + n : "";
       }).filter(Boolean).join(" · ");
       var unknownN = list.filter(function(it){ return !it.time; }).length;
+      var errText = topError();
       statusText.innerHTML = "「" + esc(state.kw) + "」共 <b>" + list.length + "</b> 条" +
         (perChan ? "（" + perChan + "）" : "") +
         " · " + (state.days ? "近 " + state.days + " 天" : "全部时间") +
-        (unknownN ? " · 日期未知 " + unknownN + " 条" : " · 日期全有") +
+        (list.length ? (unknownN ? " · 日期未知 " + unknownN + " 条" : " · 日期全有") : "") +
         " · 用时 " + secs + " 秒" +
-        (state.failedRoutes ? " · " + state.failedRoutes + " 路没返回" : "");
+        (state.failedRoutes ? " · " + state.failedRoutes + " 路没返回" +
+          (errText ? "（" + esc(errText) + "）" : "") : "");
     }
 
     if (!shown.length){
-      grid.innerHTML = state.loading
-        ? '<div class="empty"><b>正在搜索…</b>多路并行查各平台用户帖子，稍等几秒。</div>'
-        : '<div class="empty"><b>这个渠道暂时没有结果</b>换个渠道看看，或放宽到近 30 天 / 全部时间再试。' +
+      var allFailed = !state.loading && state.totalRoutes > 0 &&
+        state.failedRoutes >= state.totalRoutes && !list.length;
+      if (state.loading){
+        grid.innerHTML = '<div class="empty"><b>正在搜索…</b>多路并行查各平台用户帖子，稍等几秒。</div>';
+      } else if (allFailed){
+        var enc = encodeURIComponent(state.kw);
+        grid.innerHTML = '<div class="empty"><b>搜索接口连不上，不是没活动</b>' +
+          '这台设备到搜索接口的路不通（' + esc(topError() || "网络连不上") + '），' +
+          state.totalRoutes + ' 路都试过、还换了备用方式重试。先点下面去各平台站内直接搜「' +
+          esc(state.kw) + '」，一样能看；过一会儿再点重新搜索也行。' +
+          '<div class="direct">' + DIRECT_LINKS.map(function(d){
+            return '<a class="' + d.cls + '" href="' + esc(d.url(enc)) +
+              '" target="_blank" rel="noopener noreferrer">去' + d.name + '搜 ↗</a>';
+          }).join("") + "</div>" +
+          '<button type="button" class="retry" id="retryBtn">重新搜索</button></div>';
+      } else {
+        grid.innerHTML = '<div class="empty"><b>这个渠道暂时没有结果</b>换个渠道看看，或放宽到近 30 天 / 全部时间再试。' +
           '<br><button type="button" class="retry" id="retryBtn">重新搜索</button></div>';
+      }
       var rb = $("retryBtn");
       if (rb) rb.addEventListener("click", search);
       return;
@@ -564,15 +650,60 @@
     }).join("");
   }
 
+  function topError(){
+    var best = "", bestN = 0;
+    Object.keys(state.errors).forEach(function(k){
+      if (state.errors[k] > bestN){ bestN = state.errors[k]; best = k; }
+    });
+    return best;
+  }
+  function routeError(message, http){
+    var e = new Error(message);
+    e.http = http || 0;
+    return e;
+  }
+  function handleResponse(r){
+    if (r.ok) return r.json().then(function(data){ return data.results || []; });
+    return r.json().catch(function(){ return {}; }).then(function(data){
+      if (r.status === 429){
+        throw routeError(data && data.code === "public_domain_requires_api_key"
+          ? "该站需密钥（429）" : "接口限流（429），稍后再试", 429);
+      }
+      throw routeError("接口返回 HTTP " + r.status, r.status);
+    });
+  }
+  function fetchWithTimeout(url, opts){
+    if (typeof AbortController === "undefined") return fetch(url, opts);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 20000);
+    opts = opts || {};
+    opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function(r){ clearTimeout(timer); return r; },
+      function(err){ clearTimeout(timer); throw err; });
+  }
+  function asRouteError(err){
+    if (err && err.http) return err;
+    if (err && err.name === "AbortError") return routeError("接口超时没响应");
+    return routeError("网络连不上搜索接口");
+  }
+  // 主路 POST pro；连不上/限流/超时就隔一会儿换 GET realtime 再试一次：
+  // GET 不带自定义头、不走预检，代理或浏览器拦 POST 时还有机会通。
   function fetchRoute(query){
-    return fetch(API, {
+    return fetchWithTimeout(API, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Keenable-Title": "huo-dong-sou-suo-web" },
-      body: JSON.stringify({ query: query, max_results: 50, mode: "pro" })
-    }).then(function(r){
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    }).then(function(data){ return data.results || []; });
+      body: JSON.stringify({ query: query, max_results: 50, mode: "pro",
+        snippet_max_length: 1200, disable_cards: true })
+    }).then(handleResponse).catch(function(err){
+      var e = asRouteError(err);
+      if (e.http && e.http !== 429 && e.http < 500) throw e;
+      return new Promise(function(resolve){ setTimeout(resolve, 1200); }).then(function(){
+        var url = API + "?query=" + encodeURIComponent(query) +
+          "&max_results=30&mode=realtime&snippet_max_length=1200&disable_cards=true" +
+          "&keenable_title=huo-dong-sou-suo-web";
+        return fetchWithTimeout(url, { method: "GET" }).then(handleResponse);
+      }).catch(function(err2){ throw asRouteError(err2); });
+    });
   }
 
   function search(){
@@ -586,6 +717,7 @@
     state.loading = true;
     state.doneRoutes = 0;
     state.failedRoutes = 0;
+    state.errors = {};
     state.startedAt = Date.now();
     var queries = queriesFor(kw, state.terms);
     state.totalRoutes = queries.length;
@@ -595,7 +727,8 @@
 
     var seen = {}, idx = 0, active = 0;
     function next(){
-      while (active < 6 && idx < queries.length){
+      // 并发压到 3：免密钥接口按 IP 有每秒限流，6 路齐发容易被整批打回
+      while (active < 3 && idx < queries.length){
         (function(q){
           active++;
           fetchRoute(q).then(function(results){
@@ -608,8 +741,11 @@
               seen[key] = 1;
               state.items.push(item);
             });
-          }).catch(function(){
-            if (id === state.searchId) state.failedRoutes++;
+          }).catch(function(err){
+            if (id !== state.searchId) return;
+            state.failedRoutes++;
+            var msg = (err && err.message) || "网络连不上搜索接口";
+            state.errors[msg] = (state.errors[msg] || 0) + 1;
           }).then(function(){
             active--;
             if (id !== state.searchId) return;
